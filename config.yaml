@@ -1,0 +1,76 @@
+# ===================================================================
+# Naive DQN Configuration
+# ===================================================================
+
+# --- Atari Environment Settings ---
+environment:
+  # The Gymnasium environment ID. "NoFrameskip" variant is required
+  # so that AtariPreprocessing can handle frame skipping consistently.
+  name: "BreakoutNoFrameskip-v4"
+
+# --- Reproducibility ---
+# Random seed for NumPy, PyTorch, and the environment.
+# Set to a fixed value for reproducible results.
+seed: 42
+
+# --- Training Loop Settings ---
+training:
+  # Total number of training episodes to run.
+  num_episodes: 10000
+
+  # Average reward (over plot_window episodes) that triggers early stopping.
+  target_reward: 400
+
+  # How often (in episodes) to print progress to the console.
+  print_every: 50
+
+  # Window size for computing the moving average of rewards in logs and plots.
+  plot_window: 100
+
+  # Execution mode:
+  #   "new"    - Train from scratch
+  #   "resume" - Load saved model and history, then continue training
+  #   "deploy" - Load saved model and visualize the agent playing
+  mode: "deploy"
+
+# --- Agent Hyperparameters ---
+agent:
+  # Optimizer for updating network weights.
+  #   "adam"    - Adam; adaptive learning rates per parameter (recommended)
+  #   "rmsprop" - RMSprop; used in the original DeepMind DQN paper
+  optimizer: "adam"
+
+  # Learning rate for the optimizer.
+  learning_rate: 0.0001
+
+  # Discount factor for future rewards in the Bellman equation.
+  gamma: 0.99
+
+  # Starting value of epsilon for the epsilon-greedy exploration policy.
+  epsilon_start: 1.0
+
+  # Minimum epsilon value; exploration never drops below this.
+  epsilon_min: 0.01
+
+  # Number of total steps over which epsilon decays linearly
+  # from epsilon_start to epsilon_min.
+  epsilon_decay_steps: 200000
+
+  # Loss function for Q-value regression.
+  #   "huber"  - Huber loss (SmoothL1); robust to large TD errors (recommended)
+  #   "mse"    - Mean Squared Error; amplifies large TD errors
+  loss_function: "huber"
+
+# --- File Paths ---
+paths:
+  # Directory where all training outputs are saved.
+  results_dir: "naive_dqn_results"
+
+  # Filename for the saved model weights (.pth).
+  model_filename: "naive_dqn_model.pth"
+
+  # Filename for the training history (rewards, losses, step count).
+  history_filename: "training_history.npz"
+
+  # Filename for the training progress plot image.
+  plot_filename: "training_plots.png"
