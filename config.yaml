@@ -24,6 +24,10 @@ training:
   # How often (in episodes) to print progress to the console.
   print_every: 50
 
+  # How often (in episodes) to save a checkpoint of the model and history.
+  # Set to 0 to disable periodic checkpointing (only saves at the end).
+  checkpoint_every: 500
+
   # Window size for computing the moving average of rewards in logs and plots.
   plot_window: 100
 
@@ -60,6 +64,15 @@ agent:
   #   "huber"  - Huber loss (SmoothL1); robust to large TD errors (recommended)
   #   "mse"    - Mean Squared Error; amplifies large TD errors
   loss_function: "huber"
+
+  # Maximum norm for gradient clipping (applied per training step).
+  # Prevents large gradients from destabilizing training.
+  grad_clip_norm: 1.0
+
+  # Whether to clip rewards to the range [-1, 1].
+  # Normalizes the learning signal so that large rewards don't produce
+  # outsized gradients. Standard practice from the DeepMind 2015 paper.
+  clip_rewards: true
 
 # --- File Paths ---
 paths:

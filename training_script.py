@@ -10,7 +10,9 @@ from utils import load_config, plot_results, deploy
 # ===================================================================
 # --- The Training Function ---
 # ===================================================================
-def train(env, agent, num_episodes, start_episode, all_rewards, all_losses, print_every, moving_avg_window, target_reward):
+def train(env, agent, num_episodes, start_episode, all_rewards, all_losses,
+          print_every, moving_avg_window, target_reward,
+          checkpoint_every, model_filepath, history_filepath):
     """
     Executes the main training loop using online learning (Naive DQN).
 
@@ -24,6 +26,9 @@ def train(env, agent, num_episodes, start_episode, all_rewards, all_losses, prin
         print_every (int): Frequency (in episodes) to log progress to console.
         moving_avg_window (int): Window size for reward logging.
         target_reward (float): Average reward threshold for early stopping.
+        checkpoint_every (int): Frequency (in episodes) to save model checkpoints. 0 to disable.
+        model_filepath (str): Path to save model weights.
+        history_filepath (str): Path to save training history.
 
     Returns:
         tuple: (all_rewards, all_losses)
@@ -75,6 +80,17 @@ def train(env, agent, num_episodes, start_episode, all_rewards, all_losses, prin
                 break
         elif (episode + 1) % print_every == 0:
             print(f"Episode {episode + 1}/{num_episodes} | Steps: {agent.total_steps} | Frames: {agent.total_steps * 4} | Reward: {total_reward}")
+
+        # Periodic checkpoint save
+        if checkpoint_every > 0 and (episode + 1) % checkpoint_every == 0:
+            print(f"  [Checkpoint] Saving model at episode {episode + 1}...")
+            agent.save_model(model_filepath)
+            np.savez(
+                history_filepath,
+                rewards=np.array(all_rewards, dtype=np.float32),
+                losses=np.array(all_losses, dtype=np.float32),
+                total_steps=np.array(agent.total_steps, dtype=np.int64)
+            )
 
     print("Training finished.")
     return all_rewards, all_losses
@@ -131,7 +147,9 @@ def main():
         epsilon_decay_steps=agent_cfg["epsilon_decay_steps"],
         device=device,
         loss_function=agent_cfg["loss_function"],
-        optimizer=agent_cfg["optimizer"]
+        optimizer=agent_cfg["optimizer"],
+        grad_clip_norm=agent_cfg.get("grad_clip_norm", 1.0),
+        clip_rewards=agent_cfg.get("clip_rewards", True)
     )
 
     # --- 6. Mode Selection ---
@@ -185,7 +203,10 @@ def main():
                 all_losses=episode_losses,
                 print_every=train_cfg["print_every"],
                 moving_avg_window=train_cfg["plot_window"],
-                target_reward=train_cfg["target_reward"]
+                target_reward=train_cfg["target_reward"],
+                checkpoint_every=train_cfg.get("checkpoint_every", 0),
+                model_filepath=model_filepath,
+                history_filepath=history_filepath
             )
         except KeyboardInterrupt:
             print("\nTraining interrupted by user.")
